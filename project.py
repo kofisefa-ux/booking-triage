@@ -7,6 +7,19 @@ def main():
         print("Error: all fields are required.")
         return
 
+    booked_slots = []
+    with open("booking.txt") as file:
+        for line in file:
+            line = line.strip()
+            if line == "":
+                continue
+        parts = line.split(" | ")
+        if len(parts) == 3:
+            booked_slots.append(parts[2].strip().lower())
+    if slot.lower() in booked_slots:
+        print("Error: that time slot is already booked.")
+        return
+
     with open("booking.txt", "a") as file:
         file.write(f"{name} | {service} | {slot}\n")
 
