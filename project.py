@@ -23,8 +23,23 @@ def main():
     with open("booking.txt", "a") as file:
         file.write(f"{name} | {service} | {slot}\n")
 
+    if not validate_booking_input(name, service, slot):
+        print("Error: Fields cannot be empty or contain '|'. Please try again.")
 
     print("Saved booking.")
+
+
+def validate_booking_input(name, service,slot):
+    clean_name = name.strip()
+    clean_service = service.strip()
+    clean_slot = slot.strip()
+    if clean_name == "" or clean_service == "" or clean_slot == "":
+        return False
+
+    if "|" in clean_name or "|" in clean_service or "|" in clean_slot:
+        return False
+    return True
+
 
 
 if __name__ == "__main__":
