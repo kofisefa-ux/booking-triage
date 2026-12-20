@@ -53,9 +53,9 @@ def get_booked_slots(filename="booking.psv"):
     return booked_slots
 
 def save_booking(name, service, slot, filename="booking.psv"):
-    clean_name = name.strip()
-    clean_service = service.strip()
-    clean_slot = slot.strip()
+    clean_name = name.strip().capitalize()
+    clean_service = service.strip().capitalize()
+    clean_slot = slot.strip().capitalize()
 
     path = Path(filename)
     needs_leading_newline = False
