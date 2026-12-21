@@ -7,10 +7,10 @@ def validate_booking_input(name, service, slot):
     clean_slot = slot.strip()
     if clean_name == "" or clean_service == "" or clean_slot == "":
         return False
-
     if "|" in clean_name or "|" in clean_service or "|" in clean_slot:
         return False
     return True
+
 
 def main():
     name = input("Name: ").strip()
@@ -30,10 +30,12 @@ def main():
     save_booking(name, service, slot)
     print("Saved booking.")
 
+
 def is_slot_available(slot, booked_slots):
     clean_slot = slot.strip().lower()
     normalized_slots = {s.strip().lower() for s in booked_slots}
     return clean_slot not in normalized_slots
+
 
 def get_booked_slots(filename="booking.psv"):
     booked_slots = []
@@ -44,7 +46,7 @@ def get_booked_slots(filename="booking.psv"):
                 if not line:
                     continue
                 parts = [p.strip() for p in line.split("|")]
-                if i == 0 and parts == ["name", "service", "slot"]:
+                if i == 0 and [p.lower() for p in parts] == ["name", "service", "slot"]:
                     continue
                 if len(parts) == 3:
                     booked_slots.append(parts[2].lower())
@@ -52,9 +54,10 @@ def get_booked_slots(filename="booking.psv"):
         pass
     return booked_slots
 
+
 def save_booking(name, service, slot, filename="booking.psv"):
-    clean_name = name.strip().title()
-    clean_service = service.strip().capitalize()
+    clean_name = name.strip()
+    clean_service = service.strip()
     clean_slot = slot.strip()
 
     path = Path(filename)
@@ -68,6 +71,7 @@ def save_booking(name, service, slot, filename="booking.psv"):
     prefix = "\n" if needs_leading_newline else ""
     with path.open("a", encoding="utf-8") as file:
         file.write(f"{prefix}{clean_name} | {clean_service} | {clean_slot}\n")
-    
+
+
 if __name__ == "__main__":
     main()
