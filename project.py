@@ -15,7 +15,7 @@ def validate_booking_input(name, service, slot):
 def main():
     name = input("Name: ").strip()
     service = input("Service: ").strip()
-    slot = input("Time slot (e.g. 2026-12-22 14:00): ").strip()
+    slot = input("Time slot (YYYY-MM-DD HH:MM): ").strip()
 
     if not validate_booking_input(name, service, slot):
         print("Error: Fields cannot be empty or contain '|'. Please try again.")
