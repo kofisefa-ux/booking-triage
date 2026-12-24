@@ -17,7 +17,7 @@ def main():
         sys.exit("Error: Use a date like January 5th, 2027 and a time like 2:00pm.")
 
     if not is_slot_available(slot, get_booked_slots()):
-        sys.exit("Error: that time slot is already booked.")
+        sys.exit("Sorry. that slot is already booked.")
 
     save_booking(name, service, slot)
     print("Saved booking.")
