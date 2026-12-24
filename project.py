@@ -1,25 +1,28 @@
 from pathlib import Path
+import sys
+
+
+def has_only(text, symbols):
+    has_content = any(c.isalnum() for c in text)
+    all_allowed = all(c.isalnum() or c in symbols for c in text)
+    return has_content and all_allowed
 
 
 def validate_booking_input(name, service, slot):
-    clean_name = name.strip()
-    clean_service = service.strip()
-    clean_slot = slot.strip()
-    if clean_name == "" or clean_service == "" or clean_slot == "":
-        return False
-    if "|" in clean_name or "|" in clean_service or "|" in clean_slot:
-        return False
-    return True
+    return (
+        has_only(name.strip(), " -")
+        and has_only(service.strip(), " -")
+        and has_only(slot.strip(), " -:,.")
+    )
 
 
 def main():
     name = input("Name: ").strip()
     service = input("Service: ").strip()
-    slot = input("Time slot (YYYY-MM-DD HH:MM): ").strip()
+    slot = input("Time slot (e.g. January 5th, 2027. 2:00pm): ").strip()
 
     if not validate_booking_input(name, service, slot):
-        print("Error: Fields cannot be empty or contain '|'. Please try again.")
-        return
+        sys.exit("Error: Fields cannot be empty. ENTER 'John doe, cleaning, 5th january, 2027. 2:00pm")
 
     booked_slots = get_booked_slots()
 
