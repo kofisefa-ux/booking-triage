@@ -1,6 +1,26 @@
-from pathlib import Path
+import re
 import sys
+from datetime import datetime
+from pathlib import Path
 
+def main():
+    name = input("Name: ").strip()
+    service = input("Service: ").strip()
+    day = input("Day (e.g. January 5th, 2027): ").strip()
+    time = input("Time (e.g. 2:00pm): ").strip()
+
+    if not validate_booking_input(name, service):
+        sys.exit("Error: Name and service allow only letters, numbers, spaces and '-'.")
+
+    slot = parse_slot(day, time)
+    if slot is None:
+        sys.exit("Error: Use a date like January 5th, 2027 and a time like 2:00pm.")
+
+    if not is_slot_available(slot, get_booked_slots()):
+        sys.exit("Error: that time slot is already booked.")
+
+    save_booking(name, service, slot)
+    print("Saved booking.")
 
 def has_only(text, symbols):
     has_content = any(c.isalnum() for c in text)
@@ -8,30 +28,28 @@ def has_only(text, symbols):
     return has_content and all_allowed
 
 
-def validate_booking_input(name, service, slot):
-    return (
-        has_only(name.strip(), " -")
-        and has_only(service.strip(), " -")
-        and has_only(slot.strip(), " -:,.")
-    )
+def validate_booking_input(name, service):
+    return has_only(name.strip(), " -") and has_only(service.strip(), " -")
 
 
-def main():
-    name = input("Name: ").strip()
-    service = input("Service: ").strip()
-    slot = input("Time slot (e.g. January 5th, 2027. 2:00pm): ").strip()
+def parse_slot(day, time):
+    """Turn a day and time into 'YYYY-MM-DD HH:MM', or None if invalid."""
+    # "5th January, 2027" -> "5 January 2027"
+    day = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", day, flags=re.IGNORECASE)
+    day = " ".join(day.replace(",", " ").split())
+    # "2:00 pm" -> "2:00pm"
+    time = time.replace(" ", "")
 
-    if not validate_booking_input(name, service, slot):
-        sys.exit("Error: Fields cannot be empty. ENTER 'John doe, cleaning, 5th january, 2027. 2:00pm")
-
-    booked_slots = get_booked_slots()
-
-    if not is_slot_available(slot, booked_slots):
-        print("Error: that time slot is already booked.")
-        return
-
-    save_booking(name, service, slot)
-    print("Saved booking.")
+    for day_format in ("%B %d %Y", "%d %B %Y"):
+        for time_format in ("%I:%M%p", "%I%p"):
+            try:
+                moment = datetime.strptime(
+                    f"{day} {time}", f"{day_format} {time_format}"
+                )
+            except ValueError:
+                continue
+            return moment.strftime("%Y-%m-%d %H:%M")
+    return None
 
 
 def is_slot_available(slot, booked_slots):
